@@ -11,7 +11,8 @@
 # limitations under the License.
 # ===----------------------------------------------------------------------=== #
 
-from std.testing import assert_true, TestSuite
+from std.collections import Set
+from std.testing import assert_equal, assert_raises, assert_true, TestSuite
 from std.testing.prop import Rng, Strategy
 from std.testing.prop.strategy.simd_strategy import *
 from std.testing.prop.strategy.string_strategy import *
@@ -73,6 +74,27 @@ def test_string_ascii_strategy() raises:
         assert_true(1 <= s.byte_length() <= 10)
         for c in s.codepoints():
             assert_true(c.to_u32() <= UInt32(127))
+
+
+def test_string_strategy_explicit_max_len() raises:
+    var rng = Rng(seed=1234)
+    var strategy = String.ascii_strategy(min_len=101, max_len=101)
+    assert_equal(strategy.value(rng).byte_length(), 101)
+
+    for n in [100, 101]:
+        strategy = String.ascii_strategy(min_len=n, max_len=n + 1)
+        var lengths = Set[Int]()
+        for _ in range(32):
+            lengths.add(strategy.value(rng).byte_length())
+        assert_equal(lengths, Set[Int](n, n + 1))
+
+
+def test_string_strategy_default_max_len() raises:
+    var rng = Rng(seed=1234)
+    var strategy = String.ascii_strategy(min_len=100)
+    assert_equal(strategy.value(rng).byte_length(), 100)
+    with assert_raises():
+        _ = String.ascii_strategy(min_len=101)
 
 
 def test_string_utf8_strategy() raises:

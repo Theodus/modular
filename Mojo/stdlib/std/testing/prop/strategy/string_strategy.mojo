@@ -21,15 +21,15 @@ __extension String:
     def strategy(
         *,
         min_len: Int = 0,
-        max_len: Int = Int.max,
+        max_len: Int = 100,
         unicode: Bool = False,
         only_printable: Bool = False,
     ) raises -> _StringStrategy:
         """Returns a strategy for generating random strings.
 
         Args:
-            min_len: The minimum length of the string.
-            max_len: The maximum length of the string.
+            min_len: The minimum length of the string (defaults to 0).
+            max_len: The maximum length of the string (defaults to 100).
             unicode: Whether to include unicode characters.
             only_printable: Whether to only include printable characters.
 
@@ -50,14 +50,14 @@ __extension String:
     def ascii_strategy(
         *,
         min_len: Int = 0,
-        max_len: Int = Int.max,
+        max_len: Int = 100,
         only_printable: Bool = False,
     ) raises -> _StringStrategy:
         """Returns a strategy for generating random ascii strings.
 
         Args:
-            min_len: The minimum length of the string.
-            max_len: The maximum length of the string.
+            min_len: The minimum length of the string (defaults to 0).
+            max_len: The maximum length of the string (defaults to 100).
             only_printable: Whether to only include printable characters.
 
         Returns:
@@ -75,13 +75,13 @@ __extension String:
 
     @staticmethod
     def utf8_strategy(
-        *, min_len: Int = 0, max_len: Int = Int.max
+        *, min_len: Int = 0, max_len: Int = 100
     ) raises -> _StringStrategy:
         """Returns a strategy for generating random UTF-8 encoded strings.
 
         Args:
-            min_len: The minimum length of the string.
-            max_len: The maximum length of the string.
+            min_len: The minimum length of the string (defaults to 0).
+            max_len: The maximum length of the string (defaults to 100).
 
         Returns:
             A strategy for generating random UTF-8 encoded strings.
@@ -110,17 +110,15 @@ struct _StringStrategy(Strategy):
         out self,
         *,
         min_len: Int = 0,
-        max_len: Int = Int.max,
+        max_len: Int = 100,
         unicode: Bool = False,
         only_printable: Bool = False,
     ) raises:
         if min_len < 0 or min_len > max_len:
             raise Error("Invalid min/max for string length")
 
-        comptime MAX_LIST_SIZE = 100
-
         self.min_len = min_len
-        self.max_len = min(max_len, MAX_LIST_SIZE)
+        self.max_len = max_len
         self.unicode = unicode
         self.only_printable = only_printable
 
